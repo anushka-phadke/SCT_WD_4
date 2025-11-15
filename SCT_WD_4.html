@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple To-Do App</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .todo-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px 35px;
+      border-radius: 16px;
+      width: 400px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    input, button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+    }
+
+    button {
+      background: #4caf50;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #388e3c;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    li {
+      background: rgba(255, 255, 255, 0.15);
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .task-time {
+      font-size: 12px;
+      color: #ffeb3b;
+    }
+
+    .actions button {
+      margin-left: 5px;
+      background: #2196f3;
+    }
+
+    .actions button.delete {
+      background: #e53935;
+    }
+
+    .actions button:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>📝 To-Do List</h2>
+
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Enter your task">
+      <input type="datetime-local" id="taskDateTime">
+      <button id="addBtn">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskDateTime = document.getElementById("taskDateTime");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    let tasks = [];
+
+    addBtn.addEventListener("click", addTask);
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      const dateTime = taskDateTime.value;
+
+      if (text === "") {
+        alert("Please enter a task!");
+        return;
+      }
+
+      const task = {
+        id: Date.now(),
+        text,
+        dateTime,
+        completed: false
+      };
+
+      tasks.push(task);
+      renderTasks();
+      taskInput.value = "";
+      taskDateTime.value = "";
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+
+      tasks.forEach(task => {
+        const li = document.createElement("li");
+        li.className = task.completed ? "completed" : "";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "task-info";
+        infoDiv.innerHTML = `
+          <span>${task.text}</span>
+          ${task.dateTime ? `<span class="task-time">${new Date(task.dateTime).toLocaleString()}</span>` : ""}
+        `;
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "actions";
+        actionsDiv.innerHTML = `
+          <button onclick="toggleComplete(${task.id})">✔</button>
+          <button onclick="editTask(${task.id})">✏️</button>
+          <button class="delete" onclick="deleteTask(${task.id})">🗑️</button>
+        `;
+
+        li.appendChild(infoDiv);
+        li.appendChild(actionsDiv);
+        taskList.appendChild(li);
+      });
+    }
+
+    function toggleComplete(id) {
+      tasks = tasks.map(task =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      );
+      renderTasks();
+    }
+
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      const newText = prompt("Edit your task:", task.text);
+      if (newText !== null && newText.trim() !== "") {
+        task.text = newText.trim();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      renderTasks();
+    }
+  </script>
+</body>
+</html>
